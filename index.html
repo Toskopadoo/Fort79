@@ -1188,21 +1188,21 @@
 
     function salvarCookieSenha(senha) {
       const segundos24h = 24 * 60 * 60;
-      document.cookie = `hub_senha=${encodeURIComponent(senha)}; max-age=${segundos24h}; path=/; SameSite=Lax`;
+      document.cookie = `hub_senha_2=${encodeURIComponent(senha)}; max-age=${segundos24h}; path=/; SameSite=Lax`;
     }
 
     function lerCookieSenha() {
       const cookies = document.cookie.split("; ");
       for (const c of cookies) {
-        if (c.startsWith("hub_senha=")) {
-          return decodeURIComponent(c.substring("hub_senha=".length));
+        if (c.startsWith("hub_senha_2=")) {
+          return decodeURIComponent(c.substring("hub_senha=_2".length));
         }
       }
       return "";
     }
 
     function apagarCookieSenha() {
-      document.cookie = "hub_senha=; max-age=0; path=/; SameSite=Lax";
+      document.cookie = "hub_senha_2=; max-age=0; path=/; SameSite=Lax";
     }
 
     window.addEventListener("DOMContentLoaded", () => {
@@ -1215,7 +1215,7 @@
 
     function carregarCacheLocal() {
       try {
-        const cache = localStorage.getItem("hub_produtos_cache");
+        const cache = localStorage.getItem("hub_produtos_cache_2");
         if (cache) {
           const data = JSON.parse(cache);
           produtosAtivos = data.ativos || [];
@@ -1230,7 +1230,7 @@
 
     function salvarCacheLocal(data) {
       try {
-        localStorage.setItem("hub_produtos_cache", JSON.stringify(data));
+        localStorage.setItem("hub_produtos_cache_2", JSON.stringify(data));
       } catch (e) {}
     }
 
