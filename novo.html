@@ -1,0 +1,1843 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hub de Códigos - Mercado</title>
+  <link rel="manifest" href="./manifest.json">
+  <meta name="theme-color" content="#1e293b">
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-hover: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      padding-bottom: 40px;
+    }
+
+    header {
+      background-color: var(--card);
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .header-content {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .header-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-icon-header {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: 38px;
+      height: 38px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn-icon-header:hover {
+      background: var(--card-hover);
+      border-color: var(--primary);
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+      transition: 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: white;
+      border-color: var(--primary);
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+
+    .tab-section {
+      display: none;
+    }
+
+    .tab-section.active {
+      display: block;
+    }
+
+    /* Barra de Pesquisa */
+    .search-box {
+      width: 100%;
+      padding: 14px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 20px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--primary);
+    }
+
+    /* Grid de Produtos */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card.rebaixa {
+      border-left: 4px solid var(--warning);
+    }
+
+    .card.expirado {
+      opacity: 0.75;
+      border-left: 4px solid var(--danger);
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+
+    .badge-rebaixa {
+      background: rgba(245, 158, 11, 0.2);
+      color: var(--warning);
+    }
+
+    .badge-expirado {
+      background: rgba(239, 68, 68, 0.2);
+      color: var(--danger);
+    }
+
+    .prod-nome {
+      font-size: 1.1rem;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .prod-codigo {
+      font-family: monospace;
+      font-size: 1.15rem;
+      background: var(--bg);
+      padding: 8px 12px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #38bdf8;
+    }
+
+    .btn-copy {
+      background: var(--border);
+      border: none;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .prod-img {
+      width: 100%;
+      max-height: 160px;
+      object-fit: contain;
+      background: white;
+      border-radius: 8px;
+      padding: 6px;
+      cursor: zoom-in;
+    }
+
+    .prod-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 8px;
+      gap: 6px;
+    }
+
+    .admin-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    /* Formulários */
+    .form-box {
+      background: var(--card);
+      padding: 20px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="date"],
+    select,
+    input[type="file"] {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+    }
+
+    .codigo-input-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .codigo-input-row input {
+      flex: 1;
+    }
+
+    .btn-scan {
+      background: var(--bg);
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 0 14px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: 0.2s;
+    }
+
+    .btn-scan:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .barcode-status {
+      font-size: 0.82rem;
+      margin-top: 6px;
+      display: block;
+    }
+
+    .barcode-status.ok {
+      color: var(--success);
+    }
+
+    .barcode-status.erro {
+      color: var(--danger);
+    }
+
+    /* Campo de Senha com Botão Olho */
+    .password-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-wrapper input {
+      padding-right: 46px;
+    }
+
+    .toggle-pass {
+      position: absolute;
+      right: 10px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .toggle-pass:hover {
+      color: var(--text);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      background: var(--primary);
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.2s;
+    }
+
+    .btn-secondary:hover {
+      background: var(--card-hover);
+      color: var(--text);
+    }
+
+    .btn-primary-sm {
+      background: transparent;
+      border: 1px solid var(--primary);
+      color: var(--primary);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .btn-warning-sm {
+      background: transparent;
+      border: 1px solid var(--warning);
+      color: var(--warning);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .btn-danger-sm {
+      background: transparent;
+      border: 1px solid var(--danger);
+      color: var(--danger);
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      cursor: pointer;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Modal para ampliar código de barras com fundo borrado */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 999;
+      padding: 20px;
+    }
+
+    .modal img {
+      max-width: 100%;
+      max-height: 85vh;
+      background: white;
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Modal do Scanner da Câmera */
+    .scanner-modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 440px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.8);
+    }
+
+    .scanner-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .scanner-viewport {
+      position: relative;
+      width: 100%;
+      background: #000;
+      min-height: 260px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .scanner-viewport video {
+      width: 100%;
+      height: 280px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .scanner-guide {
+      position: absolute;
+      width: 82%;
+      height: 95px;
+      border: 2px solid var(--primary);
+      border-radius: 10px;
+      box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+    }
+
+    .scanner-guide::after {
+      content: "";
+      position: absolute;
+      left: 8px;
+      right: 8px;
+      top: 50%;
+      height: 2px;
+      background: var(--danger);
+      opacity: 0.85;
+    }
+
+    #reader-fallback {
+      width: 100%;
+    }
+
+    /* Modal de Seleção de Impressão */
+    .print-modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 550px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.7);
+    }
+
+    .print-modal-header {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .print-search-bar {
+      padding: 12px 20px 0 20px;
+    }
+
+    .print-search-bar input {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    .print-search-bar input:focus {
+      border-color: var(--primary);
+    }
+
+    .print-modal-body {
+      padding: 14px 20px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .print-select-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 10px;
+      transition: 0.15s;
+    }
+
+    .print-select-item.selecionado {
+      border-color: var(--primary);
+      background: rgba(59, 130, 246, 0.08);
+    }
+
+    .print-select-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      overflow: hidden;
+      cursor: pointer;
+    }
+
+    .print-select-label input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .print-thumb {
+      width: 48px;
+      height: 40px;
+      object-fit: contain;
+      background: white;
+      border-radius: 6px;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    /* Controle de Quantidade por Item (1 a 8) */
+    .qty-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 4px 6px;
+      flex-shrink: 0;
+    }
+
+    .qty-btn {
+      width: 26px;
+      height: 26px;
+      border: none;
+      border-radius: 6px;
+      background: var(--border);
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .qty-btn:hover {
+      background: var(--primary);
+      color: white;
+    }
+
+    .qty-val {
+      min-width: 20px;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .print-modal-footer {
+      padding: 14px 20px;
+      border-top: 1px solid var(--border);
+      background: var(--card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .status-msg {
+      text-align: center;
+      color: var(--text-muted);
+      padding: 40px 0;
+    }
+
+    /* Área de Impressão (Oculta na tela normal) */
+    #area-impressao {
+      display: none;
+    }
+
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 6mm;
+      }
+
+      body {
+        background: white !important;
+        color: black !important;
+        padding: 0 !important;
+        margin: 0 !important;
+      }
+
+      header,
+      .container,
+      .modal {
+        display: none !important;
+      }
+
+      #area-impressao {
+        display: block !important;
+        width: 100%;
+      }
+
+      .print-page {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(4, 1fr);
+        gap: 6mm;
+        width: 100%;
+        height: 282mm;
+        page-break-after: always;
+        break-after: page;
+      }
+
+      .print-page:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+
+      .etiqueta-box {
+        border: 2px solid #000;
+        padding: 4mm;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        grid-template-rows: auto 1fr;
+        gap: 2mm;
+        overflow: hidden;
+        background: white;
+      }
+
+      .etiqueta-nome {
+        grid-column: 1 / 2;
+        grid-row: 1 / 2;
+        font-size: 16pt;
+        font-weight: 700;
+        color: #000;
+        line-height: 1.15;
+        word-break: break-word;
+      }
+
+      .etiqueta-validade {
+        grid-column: 2 / 3;
+        grid-row: 1 / 3;
+        writing-mode: vertical-rl;
+        transform: rotate(180deg);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        font-size: 10.5pt;
+        font-weight: 600;
+        color: #000;
+        border-left: 1px dashed #ccc;
+        padding-left: 2mm;
+        line-height: 1.2;
+      }
+
+      .etiqueta-codigo-area {
+        grid-column: 1 / 2;
+        grid-row: 2 / 3;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .etiqueta-codigo-area img {
+        width: 100%;
+        height: 100%;
+        max-height: 44mm;
+        object-fit: contain;
+      }
+
+      .etiqueta-numero-fallback {
+        font-family: monospace;
+        font-size: 15pt;
+        font-weight: bold;
+        letter-spacing: 1px;
+        margin-top: 2px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-content">
+      <div class="top-bar">
+        <h1>📦 Hub de Códigos</h1>
+        <div class="header-right-actions">
+          <button id="btn-logout" class="btn-danger-sm hidden" onclick="fazerLogout()">Sair (Admin)</button>
+          <button class="btn-icon-header" onclick="abrirModalImpressao()" title="Imprimir etiquetas de código de barras">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9"></polyline>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+              <rect x="6" y="14" width="12" height="8"></rect>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab-btn active" onclick="mudarAba('principal', this)">Ativos</button>
+        <button class="tab-btn" onclick="mudarAba('adicionar', this)">+ Adicionar</button>
+        <button class="tab-btn" onclick="mudarAba('expirados', this)">Expirados</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- ABA 1: PRINCIPAL -->
+    <section id="tab-principal" class="tab-section active">
+      <input type="text" id="busca-ativos" class="search-box" placeholder="🔍 Buscar por nome ou código..." oninput="filtrarProdutos()">
+      <div id="lista-ativos" class="grid"></div>
+      <button type="button" id="btn-mais-ativos" class="btn-secondary hidden" style="margin-top: 20px;" onclick="carregarMais('ativos')">Mostrar mais produtos</button>
+      <div id="loading-ativos" class="status-msg">Carregando produtos...</div>
+    </section>
+
+    <!-- ABA 2: ADICIONAR / EDITAR PRODUTO -->
+    <section id="tab-adicionar" class="tab-section">
+      <!-- Tela de Login Admin -->
+      <div id="auth-box" class="form-box">
+        <h2 style="margin-bottom: 12px; font-size: 1.1rem;">🔒 Acesso Restrito</h2>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 16px;">
+          Digite a palavra-passe da loja para adicionar ou remover produtos.
+        </p>
+        <div class="form-group">
+          <div class="password-wrapper">
+            <input type="password" id="input-senha" placeholder="Palavra-passe">
+            <button type="button" class="toggle-pass" onclick="alternarVisibilidadeSenha()" title="Mostrar/Ocultar senha">
+              <svg id="icone-olho" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <button class="btn" onclick="validarSenha()">Desbloquear</button>
+      </div>
+
+      <!-- Formulário de Cadastro / Edição -->
+      <form id="form-produto" class="form-box hidden" onsubmit="salvarProduto(event)">
+        <h2 id="form-titulo" style="margin-bottom: 16px; font-size: 1.1rem;">Cadastrar Novo Código</h2>
+        
+        <div class="form-group">
+          <label>Nome do Produto *</label>
+          <input type="text" id="prod-nome" required placeholder="Ex: Arroz Tio João 5kg">
+        </div>
+
+        <div class="form-group">
+          <label>Código de Barras (Gera a imagem automaticamente)</label>
+          <div class="codigo-input-row">
+            <input type="text" id="prod-codigo" inputmode="numeric" placeholder="Ex: 7891234567895" oninput="aoDigitarCodigo()">
+            <button type="button" class="btn-scan" onclick="abrirScanner()" title="Ler código de barras com a câmera">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 7V5a2 2 0 0 1 2-2h2"></path>
+                <path d="M17 3h2a2 2 0 0 1 2 2v2"></path>
+                <path d="M21 17v2a2 2 0 0 1-2 2h-2"></path>
+                <path d="M7 21H5a2 2 0 0 1-2-2v-2"></path>
+                <line x1="7" y1="8" x2="7" y2="16"></line>
+                <line x1="11" y1="8" x2="11" y2="16"></line>
+                <line x1="15" y1="8" x2="15" y2="16"></line>
+                <line x1="18" y1="8" x2="18" y2="16"></line>
+              </svg>
+              Ler
+            </button>
+          </div>
+          <span id="status-codigo" class="barcode-status hidden"></span>
+        </div>
+
+        <div class="form-group">
+          <label>Foto do Código de Barras (Opcional — gerada acima se deixar vazio)</label>
+          <input type="file" id="prod-imagem" accept="image/*" onchange="processarImagem(event)">
+          <div id="preview-container" class="hidden" style="margin-top: 10px;">
+            <img id="preview-img" class="prod-img">
+            <button type="button" id="btn-remover-foto" class="btn-danger-sm" style="margin-top: 8px;" onclick="removerImagemPreview()">Remover foto</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>É Rebaixa?</label>
+          <select id="prod-rebaixa" onchange="toggleDataRebaixa()">
+            <option value="nao" selected>Não</option>
+            <option value="sim">Sim</option>
+          </select>
+        </div>
+
+        <div id="grupo-data" class="form-group hidden">
+          <label>Data para expirar (será movido para Expirados após esta data) *</label>
+          <input type="date" id="prod-data">
+        </div>
+
+        <button type="submit" id="btn-salvar" class="btn">Salvar Produto</button>
+        <button type="button" id="btn-cancelar-edicao" class="btn-secondary hidden" onclick="cancelarEdicao()">Cancelar Edição</button>
+      </form>
+    </section>
+
+    <!-- ABA 3: EXPIRADOS -->
+    <section id="tab-expirados" class="tab-section">
+      <input type="text" id="busca-expirados" class="search-box" placeholder="🔍 Buscar nos expirados..." oninput="filtrarProdutos()">
+      <div id="lista-expirados" class="grid"></div>
+      <button type="button" id="btn-mais-expirados" class="btn-secondary hidden" style="margin-top: 20px;" onclick="carregarMais('expirados')">Mostrar mais expirados</button>
+    </section>
+  </div>
+
+  <!-- Modal Zoom Imagem -->
+  <div id="modal-zoom" class="modal hidden" onclick="this.classList.add('hidden')">
+    <img id="modal-img" src="">
+  </div>
+
+  <!-- Modal Leitor de Código de Barras (Câmera) -->
+  <div id="modal-scanner" class="modal hidden" onclick="if(event.target === this) fecharScanner()">
+    <div class="scanner-modal-box">
+      <div class="scanner-header">
+        <h3 style="font-size: 1rem;">📷 Aponte para o Código de Barras</h3>
+        <button type="button" class="btn-danger-sm" onclick="fecharScanner()">Cancelar</button>
+      </div>
+      <div class="scanner-viewport">
+        <video id="scanner-video" autoplay playsinline muted class="hidden"></video>
+        <div id="scanner-guide" class="scanner-guide hidden"></div>
+        <div id="reader-fallback" class="hidden"></div>
+      </div>
+      <div id="scanner-msg" style="padding: 12px 16px; font-size: 0.85rem; color: var(--text-muted); text-align: center;">
+        Iniciando câmera traseira...
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Seleção para Impressão -->
+  <div id="modal-impressao" class="modal hidden" onclick="if(event.target === this) fecharModalImpressao()">
+    <div class="print-modal-box">
+      <div class="print-modal-header">
+        <div>
+          <h3 style="font-size: 1.05rem;">🖨️ Selecionar para Imprimir</h3>
+          <span id="contador-impressao" style="font-size: 0.8rem; color: var(--text-muted);">0 etiqueta(s) • 1 folha(s) A4 (8 por folha)</span>
+        </div>
+        <button class="btn-danger-sm" onclick="fecharModalImpressao()">Fechar</button>
+      </div>
+
+      <div class="print-search-bar">
+        <input type="text" id="busca-impressao" placeholder="🔍 Filtrar produto para imprimir..." oninput="renderizarListaImpressao()">
+      </div>
+      
+      <div id="lista-selecao-impressao" class="print-modal-body"></div>
+
+      <div class="print-modal-footer">
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn-secondary" style="margin-top: 0; padding: 10px;" onclick="selecionarTodosImpressao(true)">Marcar Visíveis</button>
+          <button type="button" class="btn-secondary" style="margin-top: 0; padding: 10px;" onclick="selecionarTodosImpressao(false)">Limpar</button>
+        </div>
+        <button type="button" class="btn" onclick="executarImpressao()">Imprimir Folha (4x2)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Folha A4 invisível na tela, visível apenas na hora de imprimir -->
+  <div id="area-impressao"></div>
+
+  <script>
+    // =========================================================================
+    // CONFIGURAÇÃO: URL DO CLOUDFLARE WORKER
+    // =========================================================================
+    const WORKER_URL = "https://hub-codigos-api-2.toskopado.workers.dev";
+    const ITENS_POR_PAGINA = 50;
+    // =========================================================================
+
+    let produtosAtivos = [];
+    let produtosExpirados = [];
+    let limiteAtivos = ITENS_POR_PAGINA;
+    let limiteExpirados = ITENS_POR_PAGINA;
+    let imagemBase64 = "";
+    let imagemFoiManual = false;
+    let editandoId = null;
+    let senhaSalva = lerCookieSenha();
+    let selecaoImpressao = {};
+    const cacheBarcodesGerados = {};
+
+    // Variáveis do Scanner
+    let scannerStream = null;
+    let scannerInterval = null;
+    let html5QrScanner = null;
+
+    // =========================================================================
+    // LEITOR DE CÓDIGO DE BARRAS VIA CÂMERA (NATIVO + FALLBACK)
+    // =========================================================================
+    async function abrirScanner() {
+      const modal = document.getElementById("modal-scanner");
+      const video = document.getElementById("scanner-video");
+      const guide = document.getElementById("scanner-guide");
+      const fallbackDiv = document.getElementById("reader-fallback");
+      const msgEl = document.getElementById("scanner-msg");
+
+      modal.classList.remove("hidden");
+      video.classList.add("hidden");
+      guide.classList.add("hidden");
+      fallbackDiv.classList.add("hidden");
+      msgEl.innerText = "Iniciando câmera traseira...";
+
+      if ("BarcodeDetector" in window) {
+        try {
+          const formatosSuportados = await BarcodeDetector.getSupportedFormats();
+          if (formatosSuportados.includes("ean_13")) {
+            const detector = new BarcodeDetector({ formats: ["ean_13", "ean_8", "code_128"] });
+            scannerStream = await navigator.mediaDevices.getUserMedia({
+              video: { facingMode: { ideal: "environment" }, width: { ideal: 1280 }, height: { ideal: 720 } },
+              audio: false
+            });
+
+            video.srcObject = scannerStream;
+            await video.play();
+            video.classList.remove("hidden");
+            guide.classList.remove("hidden");
+            msgEl.innerText = "Alinhe o código de barras dentro da linha vermelha";
+
+            scannerInterval = setInterval(async () => {
+              if (video.readyState === video.HAVE_ENOUGH_DATA) {
+                try {
+                  const barcodes = await detector.detect(video);
+                  if (barcodes.length > 0 && barcodes[0].rawValue) {
+                    aplicarCodigoLido(barcodes[0].rawValue);
+                  }
+                } catch (e) {}
+              }
+            }, 250);
+            return;
+          }
+        } catch (err) {}
+      }
+
+      if (typeof Html5Qrcode !== "undefined") {
+        try {
+          fallbackDiv.classList.remove("hidden");
+          html5QrScanner = new Html5Qrcode("reader-fallback");
+          await html5QrScanner.start(
+            { facingMode: "environment" },
+            {
+              fps: 10,
+              qrbox: { width: 260, height: 110 },
+              formatsToSupport: [
+                Html5QrcodeSupportedFormats.EAN_13,
+                Html5QrcodeSupportedFormats.EAN_8,
+                Html5QrcodeSupportedFormats.CODE_128
+              ]
+            },
+            (decodedText) => {
+              aplicarCodigoLido(decodedText);
+            },
+            () => {}
+          );
+          msgEl.innerText = "Alinhe o código de barras no quadro";
+        } catch (err) {
+          msgEl.innerText = "Não foi possível acessar a câmera. Verifique as permissões do navegador.";
+        }
+      } else {
+        msgEl.innerText = "Navegador sem suporte para câmera.";
+      }
+    }
+
+    function aplicarCodigoLido(codigoLido) {
+      const limpo = String(codigoLido).trim();
+      fecharScanner();
+
+      if (navigator.vibrate) {
+        navigator.vibrate(100);
+      }
+
+      const inputCodigo = document.getElementById("prod-codigo");
+      inputCodigo.value = limpo;
+      aoDigitarCodigo();
+    }
+
+    async function fecharScanner() {
+      if (scannerInterval) {
+        clearInterval(scannerInterval);
+        scannerInterval = null;
+      }
+
+      if (scannerStream) {
+        scannerStream.getTracks().forEach(track => track.stop());
+        scannerStream = null;
+      }
+
+      const video = document.getElementById("scanner-video");
+      video.srcObject = null;
+
+      if (html5QrScanner) {
+        try {
+          await html5QrScanner.stop();
+          html5QrScanner.clear();
+        } catch (e) {}
+        html5QrScanner = null;
+      }
+
+      document.getElementById("modal-scanner").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // GERADOR AUTOMÁTICO DE CÓDIGO DE BARRAS (EAN-13 / CODE128)
+    // =========================================================================
+    function gerarImagemBarcode(codigo) {
+      if (!codigo) return "";
+      const limpo = String(codigo).trim();
+      if (!limpo) return "";
+      if (cacheBarcodesGerados[limpo]) return cacheBarcodesGerados[limpo];
+      if (typeof JsBarcode === "undefined") return "";
+
+      const canvas = document.createElement("canvas");
+      const apenasDigitos = /^\d+$/.test(limpo);
+
+      try {
+        if (apenasDigitos && limpo.length === 13) {
+          JsBarcode(canvas, limpo, {
+            format: "EAN13",
+            width: 2.6,
+            height: 95,
+            displayValue: true,
+            fontSize: 18,
+            margin: 12,
+            background: "#ffffff",
+            lineColor: "#000000"
+          });
+        } else if (apenasDigitos && limpo.length === 8) {
+          JsBarcode(canvas, limpo, {
+            format: "EAN8",
+            width: 2.6,
+            height: 95,
+            displayValue: true,
+            fontSize: 18,
+            margin: 12,
+            background: "#ffffff",
+            lineColor: "#000000"
+          });
+        } else {
+          JsBarcode(canvas, limpo, {
+            format: "CODE128",
+            width: 2.2,
+            height: 95,
+            displayValue: true,
+            fontSize: 18,
+            margin: 12,
+            background: "#ffffff",
+            lineColor: "#000000"
+          });
+        }
+        const dataUrl = canvas.toDataURL("image/png");
+        cacheBarcodesGerados[limpo] = dataUrl;
+        return dataUrl;
+      } catch (e) {
+        return null; // Retorna null quando o dígito verificador EAN-13 está inválido
+      }
+    }
+
+    function obterImagemExibicao(produto) {
+      if (produto.imagem) return produto.imagem;
+      if (produto.codigo) {
+        return gerarImagemBarcode(produto.codigo) || "";
+      }
+      return "";
+    }
+
+    function aoDigitarCodigo() {
+      const codigo = document.getElementById("prod-codigo").value.trim();
+      const statusEl = document.getElementById("status-codigo");
+
+      if (!codigo) {
+        statusEl.classList.add("hidden");
+        if (!imagemFoiManual) {
+          imagemBase64 = "";
+          document.getElementById("preview-container").classList.add("hidden");
+        }
+        return;
+      }
+
+      if (imagemFoiManual) {
+        statusEl.classList.add("hidden");
+        return;
+      }
+
+      const gerada = gerarImagemBarcode(codigo);
+      if (gerada === null) {
+        statusEl.innerText = "⚠️ Código de 13 dígitos inválido (verifique o último número).";
+        statusEl.className = "barcode-status erro";
+        imagemBase64 = "";
+        document.getElementById("preview-container").classList.add("hidden");
+      } else if (gerada) {
+        const tipo = /^\d{13}$/.test(codigo) ? "EAN-13" : (/^\d{8}$/.test(codigo) ? "EAN-8" : "Code 128");
+        statusEl.innerText = `✓ Código de barras ${tipo} gerado automaticamente`;
+        statusEl.className = "barcode-status ok";
+        imagemBase64 = gerada;
+        document.getElementById("preview-img").src = imagemBase64;
+        document.getElementById("preview-container").classList.remove("hidden");
+      }
+    }
+
+    function salvarCookieSenha(senha) {
+      const segundos24h = 24 * 60 * 60;
+      document.cookie = `hub_senha=${encodeURIComponent(senha)}; max-age=${segundos24h}; path=/; SameSite=Lax`;
+    }
+
+    function lerCookieSenha() {
+      const cookies = document.cookie.split("; ");
+      for (const c of cookies) {
+        if (c.startsWith("hub_senha=")) {
+          return decodeURIComponent(c.substring("hub_senha=".length));
+        }
+      }
+      return "";
+    }
+
+    function apagarCookieSenha() {
+      document.cookie = "hub_senha=; max-age=0; path=/; SameSite=Lax";
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      if (senhaSalva) {
+        mostrarFormularioAdmin();
+      }
+      carregarCacheLocal();
+      carregarProdutos();
+    });
+
+    function carregarCacheLocal() {
+      try {
+        const cache = localStorage.getItem("hub_produtos_cache");
+        if (cache) {
+          const data = JSON.parse(cache);
+          produtosAtivos = data.ativos || [];
+          produtosExpirados = data.expirados || [];
+          if (produtosAtivos.length > 0 || produtosExpirados.length > 0) {
+            document.getElementById("loading-ativos").classList.add("hidden");
+            renderizarListas();
+          }
+        }
+      } catch (e) {}
+    }
+
+    function salvarCacheLocal(data) {
+      try {
+        localStorage.setItem("hub_produtos_cache", JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function alternarVisibilidadeSenha() {
+      const input = document.getElementById("input-senha");
+      const icone = document.getElementById("icone-olho");
+      
+      if (input.type === "password") {
+        input.type = "text";
+        icone.innerHTML = `
+          <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+          <line x1="1" y1="1" x2="23" y2="23"></line>
+        `;
+      } else {
+        input.type = "password";
+        icone.innerHTML = `
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+          <circle cx="12" cy="12" r="3"></circle>
+        `;
+      }
+    }
+
+    function mudarAba(aba, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-section").forEach(s => s.classList.remove("active"));
+      
+      btn.classList.add("active");
+      document.getElementById(`tab-${aba}`).classList.add("active");
+    }
+
+    function toggleDataRebaixa() {
+      const isRebaixa = document.getElementById("prod-rebaixa").value === "sim";
+      const grupoData = document.getElementById("grupo-data");
+      const inputData = document.getElementById("prod-data");
+
+      if (isRebaixa) {
+        grupoData.classList.remove("hidden");
+        inputData.required = true;
+      } else {
+        grupoData.classList.add("hidden");
+        inputData.required = false;
+        inputData.value = "";
+      }
+    }
+
+    function processarImagem(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement("canvas");
+          const MAX_WIDTH = 600;
+          let width = img.width;
+          let height = img.height;
+
+          if (width > MAX_WIDTH) {
+            height *= MAX_WIDTH / width;
+            width = MAX_WIDTH;
+          }
+
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext("2d");
+          ctx.drawImage(img, 0, 0, width, height);
+
+          imagemBase64 = canvas.toDataURL("image/jpeg", 0.7);
+          imagemFoiManual = true;
+          document.getElementById("status-codigo").classList.add("hidden");
+          document.getElementById("preview-img").src = imagemBase64;
+          document.getElementById("preview-container").classList.remove("hidden");
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function removerImagemPreview() {
+      imagemBase64 = "";
+      imagemFoiManual = false;
+      document.getElementById("prod-imagem").value = "";
+      document.getElementById("preview-container").classList.add("hidden");
+      aoDigitarCodigo();
+    }
+
+    function iniciarEdicao(id) {
+      const produto = produtosAtivos.find(p => p.id === id);
+      if (!produto) return;
+
+      editandoId = id;
+      document.getElementById("form-titulo").innerText = "✏️ Editar Produto";
+      document.getElementById("btn-salvar").innerText = "Salvar Alterações";
+      document.getElementById("btn-cancelar-edicao").classList.remove("hidden");
+
+      document.getElementById("prod-nome").value = produto.nome;
+      document.getElementById("prod-codigo").value = produto.codigo || "";
+      document.getElementById("prod-rebaixa").value = produto.rebaixa ? "sim" : "nao";
+      toggleDataRebaixa();
+
+      if (produto.rebaixa && produto.dataExpiracao) {
+        document.getElementById("prod-data").value = produto.dataExpiracao;
+      }
+
+      if (produto.imagem) {
+        imagemBase64 = produto.imagem;
+        imagemFoiManual = true;
+        document.getElementById("status-codigo").classList.add("hidden");
+        document.getElementById("preview-img").src = imagemBase64;
+        document.getElementById("preview-container").classList.remove("hidden");
+      } else {
+        imagemFoiManual = false;
+        aoDigitarCodigo();
+      }
+
+      mudarAba("adicionar", document.querySelectorAll(".tab-btn")[1]);
+    }
+
+    function cancelarEdicao() {
+      editandoId = null;
+      imagemBase64 = "";
+      imagemFoiManual = false;
+      document.getElementById("form-produto").reset();
+      document.getElementById("status-codigo").classList.add("hidden");
+      document.getElementById("preview-container").classList.add("hidden");
+      toggleDataRebaixa();
+      document.getElementById("form-titulo").innerText = "Cadastrar Novo Código";
+      document.getElementById("btn-salvar").innerText = "Salvar Produto";
+      document.getElementById("btn-cancelar-edicao").classList.add("hidden");
+      mudarAba("principal", document.querySelectorAll(".tab-btn")[0]);
+    }
+
+    async function validarSenha() {
+      const senhaInput = document.getElementById("input-senha").value;
+      if (!senhaInput) return alert("Digite a palavra-passe.");
+
+      try {
+        const res = await fetch(`${WORKER_URL}/auth`, {
+          method: "POST",
+          headers: { "Authorization": senhaInput }
+        });
+
+        if (res.ok) {
+          senhaSalva = senhaInput;
+          salvarCookieSenha(senhaSalva);
+          mostrarFormularioAdmin();
+          renderizarListas();
+        } else {
+          alert("Palavra-passe incorreta!");
+        }
+      } catch (err) {
+        alert("Erro ao conectar com o Worker. Verifique a URL configurada.");
+      }
+    }
+
+    function mostrarFormularioAdmin() {
+      document.getElementById("auth-box").classList.add("hidden");
+      document.getElementById("form-produto").classList.remove("hidden");
+      document.getElementById("btn-logout").classList.remove("hidden");
+    }
+
+    function fazerLogout() {
+      senhaSalva = "";
+      apagarCookieSenha();
+      document.getElementById("auth-box").classList.remove("hidden");
+      document.getElementById("form-produto").classList.add("hidden");
+      document.getElementById("btn-logout").classList.add("hidden");
+      document.getElementById("input-senha").value = "";
+      renderizarListas();
+    }
+
+    async function carregarProdutos() {
+      try {
+        const res = await fetch(`${WORKER_URL}/produtos`);
+        const data = await res.json();
+        produtosAtivos = data.ativos || [];
+        produtosExpirados = data.expirados || [];
+        salvarCacheLocal({ ativos: produtosAtivos, expirados: produtosExpirados });
+        document.getElementById("loading-ativos").classList.add("hidden");
+        renderizarListas();
+      } catch (err) {
+        if (produtosAtivos.length === 0) {
+          document.getElementById("loading-ativos").innerText = "Erro ao carregar produtos. Verifique a URL do Worker.";
+        }
+      }
+    }
+
+    async function salvarProduto(event) {
+      event.preventDefault();
+      const btn = document.getElementById("btn-salvar");
+      btn.disabled = true;
+      btn.innerText = editandoId ? "Atualizando..." : "Salvando...";
+
+      const nome = document.getElementById("prod-nome").value.trim();
+      const codigo = document.getElementById("prod-codigo").value.trim();
+      const rebaixa = document.getElementById("prod-rebaixa").value === "sim";
+      const dataExpiracao = document.getElementById("prod-data").value;
+
+      if (!codigo && !imagemBase64) {
+        alert("Preencha o código de barras ou adicione uma foto do código.");
+        btn.disabled = false;
+        btn.innerText = editandoId ? "Salvar Alterações" : "Salvar Produto";
+        return;
+      }
+
+      if (!imagemBase64 && codigo) {
+        const gerada = gerarImagemBarcode(codigo);
+        if (gerada === null) {
+          alert("O código de barras digitado está inválido (dígito verificador incorreto). Corrija antes de salvar.");
+          btn.disabled = false;
+          btn.innerText = editandoId ? "Salvar Alterações" : "Salvar Produto";
+          return;
+        }
+        imagemBase64 = gerada;
+      }
+
+      const payload = {
+        nome,
+        codigo,
+        imagem: imagemBase64,
+        rebaixa,
+        dataExpiracao: rebaixa ? dataExpiracao : null
+      };
+
+      try {
+        const res = await fetch(`${WORKER_URL}/produtos`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": senhaSalva
+          },
+          body: JSON.stringify(payload)
+        });
+
+        if (res.ok) {
+          if (editandoId) {
+            await fetch(`${WORKER_URL}/produtos`, {
+              method: "DELETE",
+              headers: {
+                "Content-Type": "application/json",
+                "Authorization": senhaSalva
+              },
+              body: JSON.stringify({ id: editandoId, definitivo: true })
+            });
+          }
+
+          const eraEdicao = Boolean(editandoId);
+          editandoId = null;
+          imagemBase64 = "";
+          imagemFoiManual = false;
+          document.getElementById("form-produto").reset();
+          document.getElementById("status-codigo").classList.add("hidden");
+          document.getElementById("preview-container").classList.add("hidden");
+          toggleDataRebaixa();
+          document.getElementById("form-titulo").innerText = "Cadastrar Novo Código";
+          document.getElementById("btn-cancelar-edicao").classList.add("hidden");
+
+          await carregarProdutos();
+          alert(eraEdicao ? "Produto atualizado com sucesso!" : "Produto adicionado com sucesso!");
+          mudarAba("principal", document.querySelectorAll(".tab-btn")[0]);
+        } else {
+          alert("Erro de autorização ou sessão expirada. Faça login novamente.");
+          fazerLogout();
+        }
+      } catch (err) {
+        alert("Erro ao salvar produto.");
+      } finally {
+        btn.disabled = false;
+        btn.innerText = "Salvar Produto";
+      }
+    }
+
+    async function excluirProduto(id, modo) {
+      let msg = "Mover este produto para a aba Expirados?";
+      if (modo === "definitivo-expirado" || modo === "definitivo-ativo") {
+        msg = "⚠️ ATENÇÃO: Este item será deletado PARA SEMPRE e não poderá ser recuperado. Deseja realmente excluir?";
+      }
+      
+      if (!confirm(msg)) return;
+
+      try {
+        const definitivo = modo === "definitivo-expirado" || modo === "definitivo-ativo";
+        const res = await fetch(`${WORKER_URL}/produtos`, {
+          method: "DELETE",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": senhaSalva
+          },
+          body: JSON.stringify({ id, definitivo })
+        });
+
+        if (res.ok) {
+          await carregarProdutos();
+        } else {
+          alert("Sessão expirada ou sem permissão.");
+          fazerLogout();
+        }
+      } catch (err) {
+        alert("Erro ao excluir.");
+      }
+    }
+
+    function removerAcentos(texto) {
+      return texto
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase();
+    }
+
+    function filtrarProdutos() {
+      limiteAtivos = ITENS_POR_PAGINA;
+      limiteExpirados = ITENS_POR_PAGINA;
+      renderizarListas();
+    }
+
+    function carregarMais(tipo) {
+      if (tipo === "ativos") {
+        limiteAtivos += ITENS_POR_PAGINA;
+      } else {
+        limiteExpirados += ITENS_POR_PAGINA;
+      }
+      renderizarListas();
+    }
+
+    function renderizarListas() {
+      const termoAtivos = removerAcentos(document.getElementById("busca-ativos").value);
+      const termoExpirados = removerAcentos(document.getElementById("busca-expirados").value);
+
+      const filtradosAtivos = produtosAtivos.filter(p => 
+        removerAcentos(p.nome).includes(termoAtivos) || 
+        (p.codigo && removerAcentos(p.codigo).includes(termoAtivos))
+      );
+
+      const filtradosExpirados = produtosExpirados.filter(p => 
+        removerAcentos(p.nome).includes(termoExpirados) || 
+        (p.codigo && removerAcentos(p.codigo).includes(termoExpirados))
+      );
+
+      desenharCards("lista-ativos", filtradosAtivos, false, limiteAtivos, "btn-mais-ativos");
+      desenharCards("lista-expirados", filtradosExpirados, true, limiteExpirados, "btn-mais-expirados");
+    }
+
+    function desenharCards(elementId, lista, isExpirado, limite, btnMaisId) {
+      const container = document.getElementById(elementId);
+      const btnMais = document.getElementById(btnMaisId);
+      
+      if (lista.length === 0) {
+        container.innerHTML = `<div class="status-msg" style="grid-column: 1/-1;">Nenhum produto encontrado.</div>`;
+        btnMais.classList.add("hidden");
+        return;
+      }
+
+      const visiveis = lista.slice(0, limite);
+
+      if (lista.length > limite) {
+        btnMais.classList.remove("hidden");
+        btnMais.innerText = `Mostrar mais (${lista.length - limite} restantes)`;
+      } else {
+        btnMais.classList.add("hidden");
+      }
+
+      container.innerHTML = visiveis.map(p => {
+        const dataFormatada = p.dataExpiracao ? p.dataExpiracao.split("-").reverse().join("/") : "";
+        const imgFinal = obterImagemExibicao(p);
+        
+        return `
+          <div class="card ${p.rebaixa ? 'rebaixa' : ''} ${isExpirado ? 'expirado' : ''}">
+            <div>
+              ${isExpirado ? `<span class="badge badge-expirado">Expirado</span>` : ''}
+              ${!isExpirado && p.rebaixa ? `<span class="badge badge-rebaixa">Rebaixa • Até ${dataFormatada}</span>` : ''}
+              <div class="prod-nome">${escapeHTML(p.nome)}</div>
+            </div>
+
+            ${p.codigo ? `
+              <div class="prod-codigo">
+                <span>${escapeHTML(p.codigo)}</span>
+                <button class="btn-copy" onclick="copiarCodigo('${escapeHTML(p.codigo)}', this)">Copiar</button>
+              </div>
+            ` : ''}
+
+            ${imgFinal ? `
+              <img src="${imgFinal}" loading="lazy" class="prod-img" alt="Código de barras" onclick="abrirZoom('${imgFinal}')">
+            ` : ''}
+
+            ${senhaSalva ? `
+              <div class="prod-meta">
+                <span>Admin:</span>
+                <div class="admin-actions">
+                  ${isExpirado ? `
+                    <button class="btn-danger-sm" onclick="excluirProduto('${p.id}', 'definitivo-expirado')">
+                      Apagar Definitivo
+                    </button>
+                  ` : `
+                    <button class="btn-primary-sm" onclick="iniciarEdicao('${p.id}')">
+                      Editar
+                    </button>
+                    <button class="btn-warning-sm" onclick="excluirProduto('${p.id}', 'mover')">
+                      Expirar
+                    </button>
+                    <button class="btn-danger-sm" onclick="excluirProduto('${p.id}', 'definitivo-ativo')">
+                      Apagar
+                    </button>
+                  `}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join("");
+    }
+
+    // =========================================================================
+    // FUNÇÕES DE SELEÇÃO E IMPRESSÃO (GRADE 4x2 EM FOLHA A4)
+    // =========================================================================
+    function abrirModalImpressao() {
+      const itensDisponiveis = produtosAtivos.filter(p => p.imagem || p.codigo);
+
+      if (itensDisponiveis.length === 0) {
+        alert("Nenhum produto ativo disponível para imprimir.");
+        return;
+      }
+
+      document.getElementById("busca-impressao").value = "";
+      renderizarListaImpressao();
+      atualizarContadorImpressao();
+      document.getElementById("modal-impressao").classList.remove("hidden");
+    }
+
+    function renderizarListaImpressao() {
+      const listaContainer = document.getElementById("lista-selecao-impressao");
+      const termo = removerAcentos(document.getElementById("busca-impressao").value);
+
+      const itensFiltrados = produtosAtivos.filter(p => 
+        (p.imagem || p.codigo) &&
+        (removerAcentos(p.nome).includes(termo) || (p.codigo && removerAcentos(p.codigo).includes(termo)))
+      );
+
+      if (itensFiltrados.length === 0) {
+        listaContainer.innerHTML = `<div class="status-msg" style="padding: 20px 0;">Nenhum produto encontrado.</div>`;
+        return;
+      }
+
+      listaContainer.innerHTML = itensFiltrados.slice(0, ITENS_POR_PAGINA).map(p => {
+        const qtd = selecaoImpressao[p.id] || 0;
+        const marcado = qtd > 0;
+        const dataCurta = p.dataExpiracao 
+          ? p.dataExpiracao.split("-").reverse().slice(0, 2).join("/") 
+          : "";
+        const thumbFinal = obterImagemExibicao(p);
+
+        return `
+          <div class="print-select-item ${marcado ? 'selecionado' : ''}">
+            <label class="print-select-label">
+              <input type="checkbox" ${marcado ? 'checked' : ''} onchange="alternarItemImpressao('${p.id}', this.checked)">
+              ${thumbFinal 
+                ? `<img src="${thumbFinal}" loading="lazy" class="print-thumb">` 
+                : `<div class="print-thumb" style="display:flex;align-items:center;justify-content:center;color:#000;font-size:0.7rem;font-weight:bold;">Nº</div>`
+              }
+              <div style="flex: 1; overflow: hidden;">
+                <div style="font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                  ${escapeHTML(p.nome)}
+                </div>
+                <div style="font-size: 0.78rem; color: var(--text-muted);">
+                  ${dataCurta ? `Validade: ${dataCurta}` : 'Sem data de validade'}
+                </div>
+              </div>
+            </label>
+
+            ${marcado ? `
+              <div class="qty-control" title="Quantidade de etiquetas deste item (máx. 8)">
+                <button type="button" class="qty-btn" onclick="alterarQtdImpressao('${p.id}', -1)">-</button>
+                <span class="qty-val">${qtd}</span>
+                <button type="button" class="qty-btn" onclick="alterarQtdImpressao('${p.id}', 1)">+</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function alternarItemImpressao(id, checked) {
+      if (checked) {
+        selecaoImpressao[id] = 1;
+      } else {
+        delete selecaoImpressao[id];
+      }
+      renderizarListaImpressao();
+      atualizarContadorImpressao();
+    }
+
+    function alterarQtdImpressao(id, delta) {
+      const atual = selecaoImpressao[id] || 1;
+      const novo = atual + delta;
+      if (novo < 1) {
+        delete selecaoImpressao[id];
+      } else if (novo > 8) {
+        return;
+      } else {
+        selecaoImpressao[id] = novo;
+      }
+      renderizarListaImpressao();
+      atualizarContadorImpressao();
+    }
+
+    function fecharModalImpressao() {
+      document.getElementById("modal-impressao").classList.add("hidden");
+    }
+
+    function selecionarTodosImpressao(marcar) {
+      if (!marcar) {
+        selecaoImpressao = {};
+      } else {
+        const termo = removerAcentos(document.getElementById("busca-impressao").value);
+        produtosAtivos.forEach(p => {
+          if ((p.imagem || p.codigo) &&
+              (removerAcentos(p.nome).includes(termo) || (p.codigo && removerAcentos(p.codigo).includes(termo)))) {
+            if (!selecaoImpressao[p.id]) {
+              selecaoImpressao[p.id] = 1;
+            }
+          }
+        });
+      }
+      renderizarListaImpressao();
+      atualizarContadorImpressao();
+    }
+
+    function atualizarContadorImpressao() {
+      const totalEtiquetas = Object.values(selecaoImpressao).reduce((soma, q) => soma + q, 0);
+      const folhas = Math.ceil(totalEtiquetas / 8) || 1;
+      document.getElementById("contador-impressao").innerText = 
+        `${totalEtiquetas} etiqueta(s) • ${folhas} folha(s) A4 (8 por folha)`;
+    }
+
+    function executarImpressao() {
+      const filaEtiquetas = [];
+
+      produtosAtivos.forEach(p => {
+        const qtd = selecaoImpressao[p.id] || 0;
+        for (let i = 0; i < qtd; i++) {
+          filaEtiquetas.push(p);
+        }
+      });
+
+      if (filaEtiquetas.length === 0) {
+        alert("Selecione pelo menos 1 produto para imprimir.");
+        return;
+      }
+
+      const areaImpressao = document.getElementById("area-impressao");
+      areaImpressao.innerHTML = "";
+
+      for (let i = 0; i < filaEtiquetas.length; i += 8) {
+        const grupo = filaEtiquetas.slice(i, i + 8);
+        const pageDiv = document.createElement("div");
+        pageDiv.className = "print-page";
+
+        pageDiv.innerHTML = grupo.map(p => {
+          let textoValidade = "";
+          if (p.dataExpiracao) {
+            const partes = p.dataExpiracao.split("-");
+            textoValidade = `Consumir até<br><strong>${partes[2]}/${partes[1]}</strong>`;
+          }
+          const imgFinal = obterImagemExibicao(p);
+
+          return `
+            <div class="etiqueta-box">
+              <div class="etiqueta-nome">${escapeHTML(p.nome)}</div>
+              ${textoValidade ? `<div class="etiqueta-validade">${textoValidade}</div>` : '<div></div>'}
+              <div class="etiqueta-codigo-area">
+                ${imgFinal ? `<img src="${imgFinal}">` : ''}
+                ${!imgFinal && p.codigo ? `<div class="etiqueta-numero-fallback">${escapeHTML(p.codigo)}</div>` : ''}
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        areaImpressao.appendChild(pageDiv);
+      }
+
+      fecharModalImpressao();
+      setTimeout(() => {
+        window.print();
+      }, 200);
+    }
+
+    function copiarCodigo(texto, btn) {
+      navigator.clipboard.writeText(texto);
+      const original = btn.innerText;
+      btn.innerText = "Copiado!";
+      setTimeout(() => btn.innerText = original, 1500);
+    }
+
+    function abrirZoom(src) {
+      document.getElementById("modal-img").src = src;
+      document.getElementById("modal-zoom").classList.remove("hidden");
+    }
+
+    function escapeHTML(str) {
+      return str.replace(/[&<>'"]/g, tag => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;'
+      }[tag]));
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js");
+    }
+  </script>
+</body>
+</html>
